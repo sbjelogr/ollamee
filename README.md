@@ -84,18 +84,28 @@ port: 11434
 stream_delay: 0.03
 
 models:
-  - name: llama3:latest
+  - name: normalday:latest
     size: 4.7 GB
     responses:
-      - "I think, therefore I am... a fake model."
-      - "42."
-      - "Have you tried turning it off and on again?"
+      - "Yes."
+      - "No."
+      - "Maybe"
+      - "Did you try rebooting?"
+      - "The answer is yes. Or no. I leave it to you to decide."
+      - "Fascinating question."
+      - "Koffie?"
+      - "Please keep your laptop 2m away"
 
-  - name: mistral:latest
+  - name: moody:latest
     size: 4.1 GB
     responses:
-      - "Bonjour! I am Mistral, and this answer was written before you asked."
-      - "Je ne sais quoi. That is my answer."
+      - "No."
+      - "Not possible."
+
+  - name: friday:latest
+    size: 3.3 GB
+    responses:
+      - "Reasoning... Someone asked me a question. Probably I should reply. Let me put on some trance music..."
 ```
 
 Each request picks a response at random from the matching model's list. Models can be referenced by full name (`llama3:latest`) or short name (`llama3`).
