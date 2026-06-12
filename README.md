@@ -24,27 +24,42 @@ uv pip install -e /path/to/ollamee
 ## Quick start
 
 ```bash
-# Start the server on the default Ollama port
-ollamee serve
+# Interactive chat with a model
+ollamee run llama3
 
-# Use it like real Ollama
-curl http://localhost:11434/api/generate -d '{
-  "model": "llama3",
-  "prompt": "Why is the sky blue?"
-}'
+# One-shot prompt
+ollamee run llama3 "Why is the sky blue?"
+
+# Start the API server (compatible with any Ollama client)
+ollamee serve
 ```
 
-Any client that works with Ollama works with ollamee — just point it at the same address.
+```
+>>> Why is the sky blue?
+Have you tried turning it off and on again?
+
+>>> /bye
+```
+
+Inside the REPL: type `/bye` or press Ctrl-D to exit, `/clear` to clear the screen, `/?` for help. Start a line with `"""` to enter multiline mode.
 
 ## CLI reference
 
 ```
-ollamee serve              Start the server
-ollamee list               List configured models
-ollamee config init        Create a default config file
-ollamee config show        Print the active configuration
-ollamee config path        Print the default config file path
+ollamee run MODEL [PROMPT]  Chat with a model (interactive or one-shot)
+ollamee serve               Start the API server
+ollamee list                List configured models
+ollamee config init         Create a default config file
+ollamee config show         Print the active configuration
+ollamee config path         Print the default config file path
 ```
+
+**`run` options:**
+
+| Flag | Default | Description |
+|---|---|---|
+| `--config` / `-c` | `~/.config/ollamee/config.yaml` | Config file path |
+| `--delay` | from config | Seconds between words when streaming |
 
 **`serve` options:**
 

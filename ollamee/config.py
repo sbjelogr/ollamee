@@ -4,43 +4,39 @@ from typing import Optional
 
 import yaml
 
+
 DEFAULT_CONFIG: dict = {
     "host": "127.0.0.1",
     "port": 11434,
     "stream_delay": 0.03,
     "models": [
         {
-            "name": "llama3:latest",
+            "name": "normalday:latest",
             "size": "4.7 GB",
             "responses": [
-                "I think, therefore I am... a fake model.",
-                "42.",
-                "Have you tried turning it off and on again?",
-                "As a language model, I must inform you that I am not actually a language model.",
-                "The answer is yes. Or no. I respond with equal confidence either way.",
-                "Fascinating question. I will now generate a response that sounds plausible but means nothing.",
-                "Error 404: genuine intelligence not found. Here is a predefined response instead.",
-                "Processing... processing... done. My conclusion: more data needed.",
+                "Yes.",
+                "No.",
+                "Maybe",
+                "Did you try rebooting?",
+                "The answer is yes. Or no. I leave it to you to decide.",
+                "Fascinating question.",
+                "Koffie?",
+                "Please keep your laptop 2m away",
             ],
         },
         {
-            "name": "mistral:latest",
+            "name": "moody:latest",
             "size": "4.1 GB",
             "responses": [
-                "Bonjour! I am Mistral, and this answer was written before you asked.",
-                "Oui oui, I have processed your query and randomly selected this response.",
-                "My training data consisted entirely of this configuration file.",
-                "Je ne sais quoi. That is my answer.",
+                "No.",
+                "Not possible."
             ],
         },
         {
-            "name": "gemma3:latest",
+            "name": "friday:latest",
             "size": "3.3 GB",
             "responses": [
-                "Google says hi.",
-                "This response was pre-approved by a committee of random number generators.",
-                "I am Gemma, and I contain multitudes. Specifically, I contain whatever is in this YAML file.",
-                "Your query has been received, ignored, and replaced with this message.",
+                "Reasoning... Someone asked me a question. Probably I should reply. Let me put on some trance music...",
             ],
         },
     ],

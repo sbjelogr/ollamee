@@ -1,4 +1,6 @@
+import random
 import sys
+import time
 from pathlib import Path
 from typing import Optional
 
@@ -8,11 +10,129 @@ import yaml
 from . import __version__
 from .config import get_config_path, init_config, load_config
 
+_HISTORY_FILE = Path.home() / ".config" / "ollamee" / "history"
+_HELP_TEXT = """\
+Commands:
+  /clear      Clear the screen
+  /bye        Exit
+  /?          Show this help
+"""
+
+
+def _find_model(cfg: dict, name: str) -> Optional[dict]:
+    for m in cfg.get("models", []):
+        if m["name"] == name or m["name"].split(":")[0] == name:
+            return m
+    return None
+
+
+def _stream_print(text: str, delay: float) -> None:
+    """Print text word by word, return to prompt on Ctrl-C."""
+    words = text.split(" ")
+    try:
+        for i, word in enumerate(words):
+            sys.stdout.write(word if i == len(words) - 1 else word + " ")
+            sys.stdout.flush()
+            time.sleep(delay)
+    except KeyboardInterrupt:
+        pass
+    sys.stdout.write("\n\n")
+    sys.stdout.flush()
+
+
+def _repl(model: dict, delay: float) -> None:
+    try:
+        import readline
+        _HISTORY_FILE.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            readline.read_history_file(_HISTORY_FILE)
+        except FileNotFoundError:
+            pass
+        import atexit
+        atexit.register(readline.write_history_file, _HISTORY_FILE)
+    except ImportError:
+        pass
+
+    click.echo("Type a message, /? for help, /bye to exit, Ctrl-D to quit.\n")
+
+    while True:
+        try:
+            line = input(">>> ").strip()
+        except EOFError:
+            click.echo("")
+            break
+        except KeyboardInterrupt:
+            click.echo("")
+            continue
+
+        if not line:
+            continue
+
+        # Slash commands
+        if line.startswith("/"):
+            cmd = line[1:].split()[0].lower()
+            if cmd in ("bye", "exit", "quit"):
+                break
+            elif cmd == "clear":
+                click.clear()
+            elif cmd in ("?", "help"):
+                click.echo(_HELP_TEXT)
+            else:
+                click.echo(f"Unknown command '{line}'. Type /? for help.")
+            continue
+
+        # Multiline block with """
+        if line == '"""':
+            parts: list[str] = []
+            while True:
+                try:
+                    inner = input("... ")
+                    if inner == '"""':
+                        break
+                    parts.append(inner)
+                except EOFError:
+                    break
+            line = "\n".join(parts).strip()
+            if not line:
+                continue
+
+        response = random.choice(model.get("responses") or ["..."])
+        _stream_print(response, delay)
+
 
 @click.group()
 @click.version_option(__version__, prog_name="ollamee")
 def main():
     """ollamee — a fake Ollama server powered by predefined answers."""
+
+
+@main.command()
+@click.argument("model_name", metavar="MODEL")
+@click.argument("prompt", required=False)
+@click.option("--config", "-c", "config_path", default=None, type=click.Path())
+@click.option("--delay", default=None, type=float, help="Stream delay per word")
+def run(model_name: str, prompt: Optional[str], config_path: Optional[str], delay: Optional[float]):
+    """Run a model interactively (or pass a one-shot PROMPT)."""
+    path = Path(config_path) if config_path else None
+    cfg = load_config(path)
+    if delay is not None:
+        cfg["stream_delay"] = delay
+    stream_delay: float = cfg.get("stream_delay", 0.03)
+
+    model = _find_model(cfg, model_name)
+    if model is None:
+        names = ", ".join(m["name"] for m in cfg.get("models", []))
+        click.echo(f"Error: model '{model_name}' not found.", err=True)
+        if names:
+            click.echo(f"Available: {names}", err=True)
+        sys.exit(1)
+
+    if prompt:
+        response = random.choice(model.get("responses") or ["..."])
+        _stream_print(response, stream_delay)
+        return
+
+    _repl(model, stream_delay)
 
 
 @main.command()
